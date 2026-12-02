@@ -1,5 +1,7 @@
 # SysPulse · Windows 系统状态监视器
 
+[![build](https://github.com/Drowsiness/SysPulse/actions/workflows/build.yml/badge.svg)](https://github.com/Drowsiness/SysPulse/actions/workflows/build.yml)
+
 一个常驻托盘的 Windows 11 桌面小工具：实时显示 CPU / 内存 / 显卡占用率、网络上下行速度、CPU / 显卡 / 硬盘温度、CPU 频率、显存与显卡时钟。支持**桌面悬浮窗**与**嵌入任务栏的窄条**两种形态。
 
 做这个工具的起因：机器上原有的 TrafficMonitor 在 Win11 下显卡占用率恒为 0%、主板温度显示 `--`。与其等上游修复，不如自己掌控数据源。
