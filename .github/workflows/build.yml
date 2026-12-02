@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 还原依赖
+        run: dotnet restore SysPulse.csproj
+
+      - name: 编译主程序
+        run: dotnet build SysPulse.csproj -c Release --no-restore
+
+      - name: 编译启动器
+        run: dotnet restore SysPulse.Launcher/SysPulseLauncher.csproj
+        shell: pwsh
+
+      - name: 编译启动器（build）
+        run: dotnet build SysPulse.Launcher/SysPulseLauncher.csproj -c Release --no-restore
