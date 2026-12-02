@@ -87,7 +87,11 @@ SysPulse/
 
 ## 许可
 
-暂未选择开源许可证。若需公开分发，建议在发布前补充 `LICENSE`（MIT 或 Apache-2.0 均可）。
+本项目采用 [MIT 许可证](LICENSE)，可自由使用、修改、分发，保留版权声明即可。
 
+## 感谢
 
+- [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)：提供 CPU / 显卡占用率、网络速率、温度等数据源
+- [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)：提供 CPU / 显卡 / 硬盘温度、CPU 频率、显存占用、显卡时钟等数据源
+- [NVML](https://developer.nvidia.com/nvidia-management-library-nvml)：提供显卡占用率、显存占用、显卡时钟等数据源
 
