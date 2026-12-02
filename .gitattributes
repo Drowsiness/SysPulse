@@ -1,0 +1,4 @@
+# 文本文件由 Git 自动处理换行；二进制不要碰
+* text=auto
+*.png binary
+*.ico binary

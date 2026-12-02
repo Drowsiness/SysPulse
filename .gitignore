@@ -1,0 +1,23 @@
+# 构建产物
+bin/
+obj/
+out/
+publish/
+
+# 程序运行时生成的文件（位于 exe 同目录）
+settings.json
+error.log
+perf.log
+sensors.txt
+probe-result.txt
+
+# IDE / 用户配置
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# 系统文件
+Thumbs.db
+desktop.ini

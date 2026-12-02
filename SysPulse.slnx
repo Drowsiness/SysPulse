@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/SysPulse.Launcher/">
+    <Project Path="SysPulse.Launcher/SysPulseLauncher.csproj" />
+  </Folder>
+  <Project Path="SysPulse.csproj" />
+</Solution>

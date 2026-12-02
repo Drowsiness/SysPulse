@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SysPulse</AssemblyName>
+    <RootNamespace>SysPulse</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <PlatformsAnyCpu>x64;AnyCPU</PlatformsAnyCpu>
+    <Version>1.0.0</Version>
+    <Company>SysPulse</Company>
+    <Product>SysPulse 系统状态监视器</Product>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <UseAdminManifest Condition="'$(UseAdminManifest)' == ''">true</UseAdminManifest>
+    <ApplicationManifest Condition="'$(UseAdminManifest)' != 'false'">app.manifest</ApplicationManifest>
+    <ApplicationManifest Condition="'$(UseAdminManifest)' == 'false'">app.dev.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="System.Management" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!-- 启动器是独立工程，放在子目录里；主工程不能把它当源码编译 -->
+  <ItemGroup>
+    <Compile Remove="SysPulse.Launcher\**" />
+    <Page Remove="SysPulse.Launcher\**" />
+    <EmbeddedResource Remove="SysPulse.Launcher\**" />
+    <None Remove="SysPulse.Launcher\**" />
+  </ItemGroup>
+
+
+</Project>
+
+
+
+
+
+
+
+
+
+
