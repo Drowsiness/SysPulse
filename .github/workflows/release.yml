@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 发布主程序
+        run: dotnet publish SysPulse.csproj -c Release -r win-x64 --self-contained false -p:UseAdminManifest=true -o publish
+
+      - name: 发布启动器
+        run: dotnet publish SysPulse.Launcher/SysPulseLauncher.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: 打包
+        run: Compress-Archive -Path publish/* -DestinationPath SysPulse-${{ github.ref_name }}-win-x64.zip -Force
+
+      - name: 创建 Release 并上传
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SysPulse-${{ github.ref_name }}-win-x64.zip
+          generate_release_notes: true
+          draft: false
