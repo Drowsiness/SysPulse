@@ -1,0 +1,18 @@
+#!/bin/sh
+# 校验提交信息是否符合 Conventional Commits 规范
+msg=$(head -n 1 "$1")
+
+case "$msg" in
+  feat:*|fix:*|docs:*|perf:*|refactor:*|test:*|chore:*|ci:*|build:*|style:*|revert:*)
+    exit 0 ;;
+  Merge*|Revert*|Initial*)
+    exit 0 ;;
+  *)
+    echo ""
+    echo "✗ 提交信息不符合规范：$msg"
+    echo "  正确格式：<类型>: <说明>"
+    echo "  允许的类型：feat fix docs perf refactor test chore ci build style revert"
+    echo "  例如：git commit -m \"docs: 补充术语表\""
+    echo ""
+    exit 1 ;;
+esac
