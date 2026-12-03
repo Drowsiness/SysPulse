@@ -1,0 +1,42 @@
+#!/bin/sh
+# pre-push：推送前先本地编译，编译不过就阻止推送
+# 跳过检查：git push --no-verify
+
+echo ""
+echo "▶ pre-push：本地编译检查"
+
+# 只推送 tag（比如发版）时跳过，省时间
+saw_ref=0
+has_branch=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  saw_ref=1
+  case "$local_ref" in
+    refs/heads/*) has_branch=1 ;;
+  esac
+done
+if [ "$saw_ref" -eq 1 ] && [ "$has_branch" -eq 0 ]; then
+  echo "  仅推送 tag，跳过编译检查"
+  exit 0
+fi
+
+if ! command -v dotnet >/dev/null 2>&1; then
+  echo "  ⚠ 未找到 dotnet 命令，跳过编译检查"
+  exit 0
+fi
+
+if ! dotnet build SysPulse.csproj -c Debug --nologo -clp:ErrorsOnly; then
+  echo ""
+  echo "✗ 主程序编译失败，已阻止推送"
+  echo "  修复后重试；确定要跳过可用：git push --no-verify"
+  exit 1
+fi
+
+if ! dotnet build SysPulse.Launcher/SysPulseLauncher.csproj -c Debug --nologo -clp:ErrorsOnly; then
+  echo ""
+  echo "✗ 启动器编译失败，已阻止推送"
+  echo "  修复后重试；确定要跳过可用：git push --no-verify"
+  exit 1
+fi
+
+echo "✓ 编译通过，继续推送"
+exit 0
