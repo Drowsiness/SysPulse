@@ -22,7 +22,7 @@ public sealed class TaskbarBarWindow : Window
     private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int WS_EX_TRANSPARENT = 0x00000020;
     private const double ColumnGap = 8;
-    private const double Padding = 18;
+    private const double BarPadding = 18;
     private const double GapTolerance = 6;
 
     private AppSettings _settings;
@@ -229,15 +229,15 @@ _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         var w3 = new double[3];
         for (int i = 0; i < displayed.Count && i < 6; i++)
             w3[i % 3] = Math.Max(w3[i % 3], displayed[i].Cell.MinWidth);
-        _width3 = Padding + w3[0] + ColumnGap + w3[1] + ColumnGap + w3[2];
+        _width3 = BarPadding + w3[0] + ColumnGap + w3[1] + ColumnGap + w3[2];
 
         // 2 列：CPU / 内存 / ↑ / ↓
         double c0 = Math.Max(MinWidthOf(_cpuCell), MinWidthOf(_upCell));
         double c1 = Math.Max(MinWidthOf(_memoryCell), MinWidthOf(_downCell));
-        _width2 = Padding + c0 + ColumnGap + c1;
+        _width2 = BarPadding + c0 + ColumnGap + c1;
 
         // 1 列：只放上下行
-        _width1 = Padding + Math.Max(MinWidthOf(_upCell), MinWidthOf(_downCell));
+        _width1 = BarPadding + Math.Max(MinWidthOf(_upCell), MinWidthOf(_downCell));
     }
 
     public void Apply(SensorSnapshot s)
@@ -339,7 +339,7 @@ _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
 
         int cols = Math.Max(1, _tier);
         int rows = Math.Max(1, (int)Math.Ceiling(_shown.Count / (double)cols));
-        double width = Math.Clamp(_grid.DesiredSize.Width + Padding, 60, 420);
+        double width = Math.Clamp(_grid.DesiredSize.Width + BarPadding, 60, 420);
         if (Math.Abs(Width - width) > 0.5)
             Width = width;
 
@@ -589,6 +589,7 @@ _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 }
+
 
 
 

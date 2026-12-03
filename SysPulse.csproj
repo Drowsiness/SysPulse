@@ -20,7 +20,7 @@
     <UseAdminManifest Condition="'$(UseAdminManifest)' == ''">true</UseAdminManifest>
     <ApplicationManifest Condition="'$(UseAdminManifest)' != 'false'">app.manifest</ApplicationManifest>
     <ApplicationManifest Condition="'$(UseAdminManifest)' == 'false'">app.dev.manifest</ApplicationManifest>
-    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+    <NoWarn>$(NoWarn);CA1416;WFO1000;WFO0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -47,6 +47,8 @@
 
 
 </Project>
+
+
 
 
 

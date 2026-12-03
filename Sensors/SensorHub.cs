@@ -185,7 +185,7 @@ public sealed class SensorHub : IDisposable
                 {
                     System.IO.File.AppendAllText(
                         System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
-                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} MSR 读取失败: available={_cpuMsr.Available} raw=0x{_cpuMsr.LastRaw:X16} error={_cpuMsr.LastError}\r\n");
+                        $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} MSR 读取失败: available={_cpuMsr?.Available} raw=0x{_cpuMsr?.LastRaw:X16} error={_cpuMsr?.LastError}\r\n");
                 }
                 catch
                 {
@@ -256,6 +256,7 @@ public sealed class SensorHub : IDisposable
         _stop.Dispose();
     }
 }
+
 
 
 
