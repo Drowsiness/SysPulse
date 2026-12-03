@@ -25,9 +25,9 @@ jobs:
       - name: 编译主程序
         run: dotnet build SysPulse.csproj -c Release --no-restore
 
-      - name: 编译启动器
+      - name: 编译启动器（下载依赖包（NuGet 上的 LibreHardwareMonitorLib 等）到本地缓存）
         run: dotnet restore SysPulse.Launcher/SysPulseLauncher.csproj
         shell: pwsh
 
       - name: 编译启动器（build）
-        run: dotnet build SysPulse.Launcher/SysPulseLauncher.csproj -c Release --no-restore
+        run: dotnet build SysPulse.Launcher/SysPulseLauncher.csproj -c Release --no-restore -warnaserror
