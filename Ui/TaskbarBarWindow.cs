@@ -270,15 +270,17 @@ _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _boardTemp.Foreground = MainViewModel.TempBrushForApp(s.BoardTemperature, 70, _settings.HeatColorForTemp);
 
         ComputeWidths();
-        Rebuild();
+        // 分层窗口（AllowsTransparency）对“纯文本变化”的增量重绘并不可靠，
+        // 切到任务栏条后可能只画出标签、数值不刷新；每次应用时强制重建子元素即可。
+        Rebuild(force: true);
         UpdatePosition();
     }
 
     /// <summary>按当前档位重建网格内容。</summary>
-    private void Rebuild()
+    private void Rebuild(bool force = false)
     {
         List<StackPanel> wanted = SelectCells(_tier);
-        if (wanted.Count == _shown.Count && wanted.Zip(_shown).All(p => ReferenceEquals(p.First, p.Second)))
+        if (!force && wanted.Count == _shown.Count && wanted.Zip(_shown).All(p => ReferenceEquals(p.First, p.Second)))
         {
             Relayout();
             return;
@@ -589,14 +591,3 @@ _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 }
-
-
-
-
-
-
-
-
-
-
-
