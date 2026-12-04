@@ -1,5 +1,9 @@
+using System.IO;
+using System.Threading;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using SysPulse.Support;
 
 namespace SysPulse.Sensors;
 
@@ -19,6 +23,8 @@ internal sealed class CpuTemperatureMsr : IDisposable
 
     private SafeFileHandle? _handle;
     private DateTime _lastOpenAttempt = DateTime.MinValue;
+    private DateTime _lastDriverStartAttempt = DateTime.MinValue;
+    private static bool _driverLogWritten;
 
     public bool Available => _handle is { IsInvalid: false };
     public string? LastError { get; private set; }
@@ -37,24 +43,95 @@ internal sealed class CpuTemperatureMsr : IDisposable
 
         try
         {
-            _handle?.Dispose();
-            _handle = CreateFileW(DeviceName, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
-            if (_handle.IsInvalid)
+            if (TryOpenDevice())
+                return true;
+
+            int error = Marshal.GetLastWin32Error();
+
+            // 错误码 2 = 设备不存在：多半是 TrafficMonitor 没在跑，它加载的驱动服务被停了。
+            // 这里主动把服务拉起来（需要管理员权限，本程序本来就有），然后重试一次。
+            if (error == 2 && DateTime.UtcNow - _lastDriverStartAttempt > TimeSpan.FromMinutes(5))
             {
-                LastError = "打开设备失败，Win32 错误码 " + Marshal.GetLastWin32Error();
-                _handle.Dispose();
-                _handle = null;
-                return false;
+                _lastDriverStartAttempt = DateTime.UtcNow;
+                if (TryStartDriver(out string detail))
+                {
+                    Thread.Sleep(300); // 给驱动一点加载时间
+                    if (TryOpenDevice())
+                    {
+                        LastError = null;
+                        LogDriver($"已自动启动驱动服务，CPU 温度恢复读取（{detail}）");
+                        return true;
+                    }
+                }
+                else
+                {
+                    LogDriver("驱动服务启动失败：" + detail);
+                }
             }
 
-            LastError = null;
-            return true;
+            LastError = "打开设备失败，Win32 错误码 " + error;
+            _handle?.Dispose();
+            _handle = null;
+            return false;
         }
         catch (Exception ex)
         {
             LastError = ex.Message;
             _handle = null;
             return false;
+        }
+    }
+
+    private bool TryOpenDevice()
+    {
+        _handle?.Dispose();
+        _handle = CreateFileW(DeviceName, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (_handle.IsInvalid)
+        {
+            _handle.Dispose();
+            _handle = null;
+            return false;
+        }
+
+        LastError = null;
+        return true;
+    }
+
+    /// <summary>依次尝试常见的 WinRing0 服务名。</summary>
+    private static bool TryStartDriver(out string detail)
+    {
+        detail = "";
+        string[] candidates = { "R0TrafficMonitor", "WinRing0_1_2_0" };
+        var errors = new List<string>();
+        foreach (string name in candidates)
+        {
+            if (DriverService.TryStart(name, out string error))
+            {
+                detail = name;
+                return true;
+            }
+
+            errors.Add(error);
+        }
+
+        detail = string.Join("；", errors);
+        return false;
+    }
+
+    private static void LogDriver(string message)
+    {
+        if (_driverLogWritten)
+            return;
+        _driverLogWritten = true;
+        try
+        {
+            File.AppendAllText(
+                Path.Combine(AppContext.BaseDirectory, "error.log"),
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} CPU 温度: {message}\r\n");
+        }
+        catch
+        {
+            // ignore
         }
     }
 
@@ -130,5 +207,7 @@ internal sealed class CpuTemperatureMsr : IDisposable
     private static extern bool DeviceIoControl(SafeFileHandle device, uint ioControlCode, ref uint inBuffer,
         uint inBufferSize, out ulong outBuffer, uint outBufferSize, out uint bytesReturned, IntPtr overlapped);
 }
+
+
 
 

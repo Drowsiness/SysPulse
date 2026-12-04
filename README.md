@@ -72,6 +72,7 @@ SysPulse/
 
 ## 已知限制
 
+- **CPU 温度**：通过 WinRing0 驱动直读 MSR，该驱动由 TrafficMonitor 安装。驱动服务没运行时，SysPulse 会自动尝试启动它（需要管理员权限）；若系统里根本没装过该驱动，CPU 温度显示 `--`。
 - **主板温度**：这台机器的硬件/固件不提供可读传感器（LibreHardwareMonitor、Lenovo WMI 均返回 0），因此固定显示 `--`。曾尝试 EC 直读，触发过蓝屏，已彻底放弃。
 - **硬盘温度刷新频率**：直读 IOCTL 在本机被 Intel VMD/RST 拦截（`ERROR_INVALID_FUNCTION`），实际走 LibreHardwareMonitor 兜底，因此启动 30 秒后才出现、之后每 15 分钟刷新一次。
 - **内存占用**：受 .NET + WPF 运行时限制，私有内存约 105 MB；CPU 稳态约 0.08%~0.16%（20 线程机器，任务管理器口径）。
@@ -96,4 +97,5 @@ SysPulse/
 - [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)：提供 CPU / 显卡占用率、网络速率、温度等数据源
 - [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)：提供 CPU / 显卡 / 硬盘温度、CPU 频率、显存占用、显卡时钟等数据源
 - [NVML](https://developer.nvidia.com/nvidia-management-library-nvml)：提供显卡占用率、显存占用、显卡时钟等数据源
+
 
