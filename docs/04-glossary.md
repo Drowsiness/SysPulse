@@ -62,7 +62,7 @@
 
 **是什么**：x86 CPU 的"专用寄存器"，用 `rdmsr` 指令读取，不同型号含义不同。Intel 的 CPU 温度就在 `IA32_PACKAGE_THERM_STATUS`（0x1A2）等寄存器里。
 
-**本项目**：`Sensors/CpuTemperatureMsr.cs` 通过 WinRing0 驱动（由 TrafficMonitor 安装并加载）读取 0x1A2，用 **bit11** 判断读数是否有效，再按 `(raw >> 16) & 0x7F` 计算相对温度，结合 `TjMax` 得到摄氏温度。
+**本项目**：`Sensors/CpuTemperatureMsr.cs` 通过 WinRing0 驱动（由 TrafficMonitor 安装并加载）读取 0x1A2，用 **bit11** 判断读数是否有效，再按 `(raw >> 16) & 0x7F` 计算相对温度，结合 `TjMax` 得到摄氏温度。Windows 更新后 Defender 会把 WinRing0 判为易受攻击驱动（`VulnerableDriver:WinNT/Winring0`）并删除，MSR 路径随之失效；此时自动退回 LHM 0.9.6 的 CPU 温度传感器，它通过 PawnIO 驱动读 MSR（需从 [pawnio.eu](https://pawnio.eu) 安装；2.2.0 实测可用，约 250 ms/次，每 3 个采样周期更新）。
 
 **为什么值得**：单次读取只要几微秒；比让 LHM 遍历全部核心快一个数量级。
 
@@ -317,4 +317,3 @@
 - [01 · 工程与流程](01-engineering.md)
 - [02 · 技术栈与选型](02-stack.md)
 - [03 · 代码结构与实现](03-code.md)
-

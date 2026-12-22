@@ -20,7 +20,7 @@
 
 - CPU / 内存 / 显卡占用率（显卡占用与任务管理器同源）
 - 网络上行 / 下行速率（自适应单位：B/s → K/s → M/s）
-- CPU 温度（直读 MSR）、显卡温度（NVML）、硬盘温度（直读 IOCTL，失败退回 LHM）
+- CPU 温度（直读 MSR，失败退回 LHM + PawnIO）、显卡温度（NVML）、硬盘温度（直读 IOCTL，失败退回 LHM）
 - CPU 频率、显存占用、显卡时钟
 - 悬浮窗形态：圆角半透明面板，可拖动、悬停高亮、全屏时自动隐藏
 - 任务栏形态：贴在托盘左侧，按可用宽度自动降级为 3 列 / 2 列 / 1 列 / 隐藏（隐藏时回退悬浮窗）
@@ -72,7 +72,7 @@ SysPulse/
 
 ## 已知限制
 
-- **CPU 温度**：通过 WinRing0 驱动直读 MSR，该驱动由 TrafficMonitor 安装。驱动服务没运行时，SysPulse 会自动尝试启动它（需要管理员权限）；若系统里根本没装过该驱动，CPU 温度显示 `--`。
+- **CPU 温度**：优先通过 WinRing0 驱动（TrafficMonitor 自带）直读 MSR，服务没运行时会自动尝试启动（需要管理员权限）；设备不可用时退回 LibreHardwareMonitor 的 CPU 温度传感器，这需要系统安装 [PawnIO](https://pawnio.eu) 驱动（LHM 0.9.6 的底层驱动，官方签名、兼容 HVCI）。Windows 更新后 Defender 会把 WinRing0 判为易受攻击驱动（`VulnerableDriver:WinNT/Winring0`）并删除；此时如果 CPU 温度显示 `--`，装一下 PawnIO 即可恢复。
 - **主板温度**：这台机器的硬件/固件不提供可读传感器（LibreHardwareMonitor、Lenovo WMI 均返回 0），因此固定显示 `--`。曾尝试 EC 直读，触发过蓝屏，已彻底放弃。
 - **硬盘温度刷新频率**：直读 IOCTL 在本机被 Intel VMD/RST 拦截（`ERROR_INVALID_FUNCTION`），实际走 LibreHardwareMonitor 兜底，因此启动 30 秒后才出现、之后每 15 分钟刷新一次。
 - **内存占用**：受 .NET + WPF 运行时限制，私有内存约 105 MB；CPU 稳态约 0.08%~0.16%（20 线程机器，任务管理器口径）。
@@ -97,5 +97,4 @@ SysPulse/
 - [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)：提供 CPU / 显卡占用率、网络速率、温度等数据源
 - [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)：提供 CPU / 显卡 / 硬盘温度、CPU 频率、显存占用、显卡时钟等数据源
 - [NVML](https://developer.nvidia.com/nvidia-management-library-nvml)：提供显卡占用率、显存占用、显卡时钟等数据源
-
 

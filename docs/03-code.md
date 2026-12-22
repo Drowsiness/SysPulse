@@ -210,6 +210,7 @@ HKCU\...\Run\SysPulse
 | 任务栏条压住窗口按钮 | 无法获取按钮边界 | UIA 测量 + 四级降级 |
 | 右键菜单跑出屏幕 | 未做边界约束 | 测量后按工作区夹紧/翻转 |
 | CPU 温度 `--` | MSR 有效位判断错（bit31 → bit11） | 查手册修正 |
+| CPU 温度 `--`（Win11 更新后） | Defender 把 `TrafficMonitor.sys` 判为易受攻击驱动并删除，WinRing0 服务/设备随之消失（服务错误码 1060） | 安装 PawnIO 驱动，LHM 0.9.6 的 CPU 温度兜底自动接管 |
 | 每 60 秒 4 秒满核 | LHM 磁盘枚举 + SMART 慢 | 直读 IOCTL，失败则低频兜底 |
 | 新建画刷导致每秒重绘 | 引用比较永远不等 | 画刷按颜色缓存 |
 | 托盘图标点两次才响应 | 双击触发两次 UP | 400 ms 去抖 |
@@ -257,6 +258,5 @@ Copy-Item out\SysPulseLauncher.* "E:\software\SysPulse\" -Force
 > **一个容易踩的坑**：启动器工程放在主工程目录下，主工程的默认源码通配（`**/*.cs`）会把它一起编译，导致"多个入口点"报错。`SysPulse.csproj` 里用 `<Compile Remove="SysPulse.Launcher\**" />` 显式排除了这个子目录——凡是"项目套项目"的目录结构，都要做这一步。
 
 > **提示**：`UseAdminManifest` 是一个自定义属性，根据它的值在 `app.manifest` 与 `app.dev.manifest` 之间切换——这是"同一份代码、两种运行姿态"的常见做法，避免开发时每次都要 UAC。
-
 
 

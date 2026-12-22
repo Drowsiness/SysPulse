@@ -111,7 +111,7 @@ WPF 把第 1 条封装成一行属性，且 XAML 里的任意矢量图形、渐�
 | **显卡占用** | **PDH 计数器**（[A1](04-glossary.md#a1)） | Win10+ 的 `\GPU Engine(*)\Utilization Percentage` 与任务管理器同源，可区分独显/核显 | NVML 只认 NVIDIA；DXGI 不提供占用率 |
 | 显卡温度/显存/频率 | NVML（[A2](04-glossary.md#a2)） | NVIDIA 官方库，字段全、开销低 | LHM 的 GPU 轮询会重复走一遍 NVAPI，已关闭 |
 | 显卡枚举/LUID | DXGI（[A9](04-glossary.md#a9)） | 拿适配器列表和显存信息 | 无替代 |
-| CPU 温度 | 直读 MSR（[A5](04-glossary.md#a5)） | 单次读取即可，开销最低 | LHM 会读全部核心，慢 |
+| CPU 温度 | 直读 MSR（[A5](04-glossary.md#a5)）→ 不可用时退回 LHM + PawnIO | 单次读取即可，开销最低 | WinRing0 被系统移除后 MSR 路径失效；LHM 0.9.6 需另装 PawnIO 驱动，约 250 ms/次，每 3 个采样周期更新 |
 | 硬盘温度 | 直读 IOCTL（[A6](04-glossary.md#a6)）→ 失败退回 LHM | 直读毫秒级 | LHM 每次重枚举磁盘，单次 1~4 秒 |
 | 主板温度 | —— | **硬件不支持** | 无公开接口；EC 写入尝试导致过蓝屏，已放弃 |
 | 网络速率 | IPHLPAPI（[A8](04-glossary.md#a8)） | 单一 API 拿收发字节数 | WMI 慢；性能计数器可但绕远 |
@@ -125,7 +125,7 @@ WPF 把第 1 条封装成一行属性，且 XAML 里的任意矢量图形、渐�
 
 | 依赖 | 用途 | 取舍 |
 | --- | --- | --- |
-| `LibreHardwareMonitorLib` 0.9.6 | 温度兜底、传感器枚举 | 开源、活跃；缺点是内部枚举重、每次 Update 成本高 |
+| `LibreHardwareMonitorLib` 0.9.6 | 温度兜底、传感器枚举 | 开源、活跃；缺点是内部枚举重、每次 Update 成本高；底层依赖系统安装 [PawnIO](https://pawnio.eu) 驱动 |
 | `System.Management` | 少量 WMI 查询（诊断） | .NET 官方包 |
 | `nvml.dll` | 显卡指标 | 由显卡驱动自带，找不到就降级 |
 | `pdh.dll` / `user32.dll` / `kernel32.dll` / `iphlpapi.dll` | 系统指标与窗口 | 系统自带，零成本 |
@@ -145,4 +145,3 @@ WPF 把第 1 条封装成一行属性，且 XAML 里的任意矢量图形、渐�
 | 启动到出数据 | < 3 秒 | 约 1~2 秒 |
 
 > **行业说法**：把非功能需求量化成**性能预算**，并在每次改动后复测（`perf-check.ps1`），这是"性能不会悄悄劣化"的唯一办法。
-
